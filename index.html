@@ -325,7 +325,6 @@
         .bar-track { height: 9px; background: #cbd5e1; border-radius: 999px; overflow: hidden; }
         .bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--success), #14b8a6); transition: width 0.5s ease; }
 
-        /* Discreet Date Banner + Secret Calendar Drawer triggered by clicking the big date badge */
         .cal-compact-card {
             background: linear-gradient(135deg, #0f3d68 0%, #1d5d96 100%);
             color: #ffffff;
@@ -467,6 +466,10 @@
             flex-direction: column;
             gap: 5px;
         }
+        .cal-unit-group {
+            display: flex;
+            flex-direction: column;
+        }
         .cal-unit-row {
             width: 100%;
             text-align: left;
@@ -492,6 +495,11 @@
             border-color: #fca5a5;
         }
         .cal-unit-row.has-issue:hover { background: rgba(153, 27, 27, 0.72); }
+        .cal-unit-row.expanded {
+            border-bottom-left-radius: 0;
+            border-bottom-right-radius: 0;
+            background: rgba(255, 255, 255, 0.22);
+        }
         .cal-unit-left {
             display: flex;
             align-items: center;
@@ -523,7 +531,54 @@
             min-width: 24px;
             justify-content: flex-end;
         }
-        .cal-chevron { font-size: 11px; opacity: 0.75; }
+        .cal-chevron { font-size: 11px; opacity: 0.75; transition: transform 0.15s ease; }
+        .cal-unit-row.expanded .cal-chevron { transform: rotate(90deg); }
+
+        /* Detail inline di dalam kalender (bukan pop-up) */
+        .cal-inline-detail {
+            background: #ffffff;
+            color: var(--text);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            border-top: none;
+            border-bottom-left-radius: 10px;
+            border-bottom-right-radius: 10px;
+            padding: 10px 11px;
+            box-shadow: 0 6px 16px rgba(15, 23, 42, 0.18);
+        }
+        .cal-inline-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 8px;
+        }
+        .cal-inline-title { font-size: 12px; font-weight: 800; color: var(--primary); }
+        .cal-inline-sub { font-size: 10.5px; color: var(--muted); font-weight: 600; }
+        .cal-inline-actions { display: inline-flex; align-items: center; gap: 5px; }
+        .cal-inline-strip {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+        .cal-inline-st {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 5px 8px;
+            font-size: 11px;
+            font-weight: 700;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f8fafc;
+        }
+        .cal-inline-detail .history-modern-card {
+            margin-bottom: 8px;
+            padding: 10px;
+            box-shadow: none;
+        }
+        .cal-inline-detail .history-modern-card:last-child { margin-bottom: 0; }
 
         .search-card {
             background: #f8fafc; border: 1px solid var(--border); border-radius: var(--radius-md);
@@ -642,7 +697,6 @@
         .unit-link-btn:hover { background: var(--primary-soft); color: var(--primary); }
         .unit-link-btn::after { content: "↗"; font-size: 10.5px; color: var(--primary); opacity: 0.7; flex-shrink: 0; }
 
-        /* Modals */
         .gs-modal-bg, .detail-modal-bg, .year-modal-bg, .inv-modal-bg, .edit-modal-bg {
             display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65);
             z-index: 1050; align-items: center; justify-content: center; padding: 14px; overflow-y: auto;
@@ -779,23 +833,47 @@
         @media print {
             body { background: white; padding: 0; margin: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
             .app-shell, .sticky-submit, .modal-bg, .edit-modal-bg, .year-modal-bg, .detail-modal-bg, .inv-modal-bg, .gs-modal-bg { display: none !important; }
-            #printArea { display: block !important; width: 100%; font-size: 7pt; color: #000; line-height: 1.2; }
+            #printArea { display: block !important; width: 100%; font-size: 7pt; color: #000; line-height: 1.25; }
             #printArea * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-            .pdf-header { border-bottom: 2px solid var(--primary); padding-bottom: 6px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: flex-end; }
-            .pdf-header h1 { color: var(--primary); font-size: 13pt; margin: 0 0 2px 0; font-weight: 800; }
-            .pdf-header h2 { color: #475569; font-size: 9pt; margin: 0; font-weight: 600; }
+            .pdf-header { border-bottom: 1.8px solid var(--primary); padding-bottom: 4px; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: flex-end; }
+            .pdf-header h1 { color: var(--primary); font-size: 11.5pt; margin: 0 0 1px 0; font-weight: 800; }
+            .pdf-header h2 { color: #475569; font-size: 8pt; margin: 0; font-weight: 600; }
             .pdf-header-right { text-align: right; font-size: 7pt; }
-            .pdf-summary-box { background: #f8fafc !important; border-left: 3px solid var(--primary); padding: 6px 10px; margin-bottom: 12px; font-weight: bold; font-size: 8pt; display: flex; justify-content: space-between; align-items: center; border-radius: 4px; }
-            .pdf-rekap-table { width: 100%; border-collapse: collapse; margin-bottom: 8px; font-size: 6.5pt; }
-            .pdf-rekap-table th, .pdf-rekap-table td { border: 1px solid #cbd5e1; padding: 2px 4px; text-align: left; }
-            .pdf-rekap-table th { background-color: var(--primary) !important; color: white !important; font-weight: bold; text-align: center; }
-            .pdf-rekap-table td:nth-child(2), .pdf-rekap-table td:nth-child(3) { text-align: center; }
-            .pdf-lantai-title { background: #f1f5f9 !important; color: var(--primary) !important; padding: 4px 8px; font-weight: 800; font-size: 8pt; margin-top: 10px; margin-bottom: 6px; border-left: 3px solid var(--primary); page-break-after: avoid; }
-            .pdf-grid-container { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
-            .pdf-grid-box { border: 1px solid #cbd5e1; padding: 6px; border-radius: 4px; background: #fff; font-size: 6.2pt; page-break-inside: avoid; }
-            .pdf-grid-header { font-weight: 800; border-bottom: 1px solid #e2e8f0; padding-bottom: 3px; margin-bottom: 3px; color: var(--primary); font-size: 7pt; display: flex; justify-content: space-between; align-items: center; }
-            .pdf-foto-container { display: flex; flex-wrap: wrap; gap: 2px; margin-top: 3px; }
-            #printArea img { width: 22px; height: 22px; object-fit: cover; border-radius: 2px; border: 1px solid #cbd5e1; }
+            .pdf-summary-box { background: #f8fafc !important; border-left: 3px solid var(--primary); padding: 4px 8px; margin-bottom: 6px; font-weight: bold; font-size: 7.5pt; display: flex; justify-content: space-between; align-items: center; border-radius: 3px; }
+
+            /* Rekapitulasi 1 kertas A4 portrait (grid 4 kolom) */
+            .pdf-rekap-page { page-break-after: always; break-after: page; }
+            .pdf-rekap-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; align-items: start; }
+            .pdf-rekap-card { border: 1px solid #cbd5e1; border-radius: 3px; overflow: hidden; break-inside: avoid; page-break-inside: avoid; }
+            .pdf-rekap-head { background: #0f3d68 !important; color: #fff !important; font-size: 5.8pt; font-weight: 800; padding: 2px 4px; display: flex; justify-content: space-between; align-items: center; }
+            .pdf-rekap-table { width: 100%; border-collapse: collapse; font-size: 5.2pt; line-height: 1.15; margin-bottom: 0; }
+            .pdf-rekap-table th, .pdf-rekap-table td { border: 0.5px solid #e2e8f0; padding: 1px 3px; }
+            .pdf-rekap-table th { background: #edf4fb !important; color: #0f3d68 !important; font-size: 5pt; text-align: center; }
+            .pdf-rekap-table td.u { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 0; }
+            .pdf-rekap-table td.c { text-align: center; width: 15px; font-weight: 700; }
+
+            /* Sheet-style per-floor PDF layout (Page 2+) */
+            .pdf-floor-sheet { page-break-before: always; break-before: page; }
+            .pdf-floor-sheet:first-child { page-break-before: auto; break-before: auto; }
+            .pdf-floor-heading { font-size: 11.5pt; font-weight: 800; color: #0f172a; margin: 0 0 2px 0; letter-spacing: 0.2px; }
+            .pdf-floor-sub { font-size: 8pt; color: #475569; margin: 0 0 6px 0; font-weight: 600; }
+            .pdf-floor-meta { background: #f1f5f9; border: 1px solid #cbd5e1; border-bottom: none; padding: 4px 8px; font-size: 7.4pt; font-weight: 700; color: #0f172a; }
+            .pdf-floor-table { width: 100%; border-collapse: collapse; font-size: 7.1pt; }
+            .pdf-floor-table thead { display: table-header-group; }
+            .pdf-floor-table th { background: #0f4c81 !important; color: #ffffff !important; font-weight: 700; padding: 4.5px 6px; border: 1px solid #94a3b8; text-align: left; }
+            .pdf-floor-table th.c, .pdf-floor-table td.c { text-align: center; }
+            .pdf-floor-table td { padding: 4px 6px; border: 1px solid #cbd5e1; vertical-align: top; }
+            .pdf-floor-table tr { break-inside: avoid; page-break-inside: avoid; }
+            .pdf-mark-ok { color: #0d9488; font-weight: 800; font-size: 8.5pt; }
+            .pdf-mark-no { color: #dc2626; font-weight: 800; font-size: 8.5pt; }
+            .pdf-muted-empty { color: #94a3b8; font-style: italic; }
+            .pdf-row-line { margin-bottom: 1.5px; }
+            .pdf-row-line:last-child { margin-bottom: 0; }
+            .pdf-status-line { color: #0f766e; font-weight: 700; }
+            .pdf-issue-line { color: #b91c1c; font-weight: 700; }
+            .pdf-photo-cell { display: flex; flex-wrap: wrap; gap: 3px; justify-content: center; align-items: center; }
+            .pdf-floor-table img { width: 26px; height: 26px; object-fit: cover; border-radius: 2px; border: 1px solid #cbd5e1; }
+
             .pdf-inv-summary { display: flex; justify-content: space-between; align-items: center; gap: 14px; background: #f8fbff; border: 1px solid #bfdbfe; border-left: 4.5px solid #0f4c81; border-radius: 7px; padding: 10px 12px; margin-bottom: 14px; }
             .pdf-inv-total-box { flex-shrink: 0; padding-right: 12px; border-right: 1px solid #cbd5e1; }
             .pdf-inv-total-label { font-size: 7.2pt; font-weight: 800; text-transform: uppercase; color: #475569; }
@@ -813,7 +891,7 @@
             .st-perbaikan { background: #fef3c7; color: #92400e; }
             .st-nonaktif { background: #fee2e2; color: #991b1b; }
             .pdf-footer-note { margin-top: 12px; padding-top: 6px; border-top: 1px solid #cbd5e1; display: flex; justify-content: space-between; font-size: 7.5pt; color: #64748b; }
-            @page { size: A4 portrait; margin: 10mm 8mm; }
+            @page { size: A4 portrait; margin: 8mm 7mm; }
         }
     </style>
 </head>
@@ -976,30 +1054,15 @@
 
     <!-- TAB 2: MONITORING & LAPORAN -->
     <section id="panelMonitor" class="tab-panel">
-        <div class="top-controls">
-            <input type="month" id="filterBulan" onchange="onMonthFilterChanged()">
-            <button type="button" class="btn-pdf-export" onclick="exportReportPdf()">📄 Cetak / Simpan PDF</button>
-        </div>
-
-        <div class="progress-hero">
-            <div class="progress-top">
-                <span class="progress-label">Progres Bulanan</span>
-                <span class="progress-val" id="progressSummaryText">0 / 0 Unit (0%)</span>
-            </div>
-            <div class="bar-track">
-                <div class="bar-fill" id="progressBarFill"></div>
-            </div>
-        </div>
-
-        <!-- Banner Tanggal (Klik kotak tanggal untuk buka kalender tersembunyi) -->
+        <!-- Kalender dipindah ke paling atas -->
         <div class="cal-compact-card" id="calCompactCard">
             <div class="cal-compact-top">
                 <button type="button" class="cal-big-date" onclick="toggleCalendarDrawer()" aria-label="Tanggal">
                     <div class="cal-big-month" id="calBadgeMonth">DES</div>
-                    <div class="cal-big-day" id="calBadgeDay">25</div>
+                    <div class="cal-big-day" id="calBadgeDay">26</div>
                 </button>
                 <div class="cal-compact-meta">
-                    <div class="cal-compact-title" id="calCompactTitle">Jumat, 25 Desember 2026</div>
+                    <div class="cal-compact-title" id="calCompactTitle">Sabtu, 26 Desember 2026</div>
                     <div class="cal-compact-sub" id="calCompactSub">RS Hermina Solo • Gedung Lama</div>
                 </div>
             </div>
@@ -1025,6 +1088,21 @@
                     </div>
                     <div class="cal-day-list" id="calDaySummaryList"></div>
                 </div>
+            </div>
+        </div>
+
+        <div class="top-controls">
+            <input type="month" id="filterBulan" onchange="onMonthFilterChanged()">
+            <button type="button" class="btn-pdf-export" onclick="exportReportPdf()">📄 Cetak / Simpan PDF</button>
+        </div>
+
+        <div class="progress-hero">
+            <div class="progress-top">
+                <span class="progress-label">Progres Bulanan</span>
+                <span class="progress-val" id="progressSummaryText">0 / 0 Unit (0%)</span>
+            </div>
+            <div class="bar-track">
+                <div class="bar-fill" id="progressBarFill"></div>
             </div>
         </div>
 
@@ -1205,7 +1283,7 @@
     </div>
 </div>
 
-<!-- Pop-Up Detail Bulan Ini / Tanggal Pilihan per Unit -->
+<!-- Pop-Up Detail Bulan Ini (dari Mini Dashboard per Lantai) -->
 <div class="detail-modal-bg" id="unitMonthDetailModal" onclick="closeUnitMonthDetailModal()">
     <div class="detail-modal-card" onclick="event.stopPropagation()">
         <div class="detail-modal-header">
@@ -1344,6 +1422,8 @@
     let openFloorAccordions = new Set();
     let calendarOpen = false;
     let inspectedCalendarDate = '';
+    let expandedCalendarUnitKey = '';
+    let calendarInlineShowAllMonth = false;
     let problemListOpen = false;
 
     const nowInit = new Date();
@@ -1536,7 +1616,6 @@
         `;
     }
 
-    /* Secret Calendar Drawer triggered by clicking the big date badge */
     function getLogsForIsoDate(isoDate) {
         return logsData.filter(d => formatIsoDateInput(d.tanggal) === isoDate);
     }
@@ -1559,14 +1638,61 @@
         return map;
     }
 
-    function openCalendarUnitHistory(fullKey) {
-        const isoDate = inspectedCalendarDate || '';
+    function toggleCalendarUnitDetail(fullKey) {
+        if (expandedCalendarUnitKey === fullKey) {
+            expandedCalendarUnitKey = '';
+            calendarInlineShowAllMonth = false;
+        } else {
+            expandedCalendarUnitKey = fullKey;
+            calendarInlineShowAllMonth = false;
+        }
+        renderCalendarBadgeAndGrid();
+    }
+
+    function toggleCalendarInlineScope() {
+        calendarInlineShowAllMonth = !calendarInlineShowAllMonth;
+        renderCalendarBadgeAndGrid();
+    }
+
+    function renderCalendarInlineDetail(fullKey, isoDate) {
         const ym = extractYearMonth(isoDate) || document.getElementById('filterBulan').value;
-        if (ym) document.getElementById('filterBulan').value = ym;
         const matchedFloor = FLOOR_ORDER.find(l => fullKey.startsWith(l + ' - '));
         const lantai = matchedFloor || 'Lantai 1';
         const unit = matchedFloor ? fullKey.slice(matchedFloor.length + 3).trim() : fullKey;
-        openUnitMonthDetailModal(lantai, unit, isoDate);
+        const st = getMonthStatusMap(ym)[fullKey] || { indoor: false, outdoor: false };
+
+        let matching = logsData.filter(item =>
+            isSameMonth(item.tanggal, ym) &&
+            item.unitAc &&
+            item.unitAc.split(',').map(s => s.trim()).includes(fullKey)
+        );
+        if (!calendarInlineShowAllMonth && isoDate) {
+            matching = matching.filter(item => formatIsoDateInput(item.tanggal) === isoDate);
+        }
+
+        const cardsHtml = matching.length
+            ? matching.slice().reverse().map(i => renderModernHistoryCard(i, unit, false)).join('')
+            : `<div class="history-modern-card" style="font-size:11.5px;">Belum ada catatan servis untuk unit ini.</div>`;
+
+        return `
+            <div class="cal-inline-detail" onclick="event.stopPropagation()">
+                <div class="cal-inline-head">
+                    <div>
+                        <div class="cal-inline-title">${escapeHtml(unit)}</div>
+                        <div class="cal-inline-sub">${escapeHtml(lantai)} • ${calendarInlineShowAllMonth ? escapeHtml(formatMonthLabelId(ym)) : `Tanggal ${escapeHtml(formatDateId(isoDate))}`}</div>
+                    </div>
+                    <div class="cal-inline-actions">
+                        <button type="button" class="btn-mini" onclick="toggleCalendarInlineScope()">${calendarInlineShowAllMonth ? 'Hanya Tanggal Ini' : 'Semua Bulan Ini'}</button>
+                        <button type="button" class="btn-mini" onclick="toggleCalendarUnitDetail('${escapeAttr(fullKey)}')">Tutup</button>
+                    </div>
+                </div>
+                <div class="cal-inline-strip">
+                    <div class="cal-inline-st"><span>Indoor</span><span>${st.indoor ? '✅ Clear' : '⚪ Belum'}</span></div>
+                    <div class="cal-inline-st"><span>Outdoor</span><span>${st.outdoor ? '✅ Clear' : '⚪ Belum'}</span></div>
+                </div>
+                ${cardsHtml}
+            </div>
+        `;
     }
 
     function toggleCalendarDrawer() {
@@ -1577,11 +1703,15 @@
 
     function onMonthFilterChanged() {
         inspectedCalendarDate = '';
+        expandedCalendarUnitKey = '';
+        calendarInlineShowAllMonth = false;
         refreshMonitorView();
     }
 
     function clearCalendarInspection() {
         inspectedCalendarDate = '';
+        expandedCalendarUnitKey = '';
+        calendarInlineShowAllMonth = false;
         renderCalendarBadgeAndGrid();
     }
 
@@ -1606,21 +1736,27 @@
             document.getElementById('calDaySummaryTitle').textContent = `${formatDateId(inspectedCalendarDate)} • ${unitMap.size} AC (${totalPts} unit penuh)`;
             const entries = Array.from(unitMap.entries());
             document.getElementById('calDaySummaryList').innerHTML = entries.length
-                ? entries.map(([fullKey, st]) => `
-                    <button type="button" class="cal-unit-row ${st.hasIssue ? 'has-issue' : ''}" onclick="openCalendarUnitHistory('${escapeAttr(fullKey)}')" title="Klik untuk lihat riwayat servis">
-                        <span class="cal-unit-left">
-                            <span class="cal-unit-name">${escapeHtml(fullKey)}</span>
-                            ${st.hasIssue ? `<span class="cal-issue-tag">Kendala</span>` : ''}
-                        </span>
-                        <span class="cal-unit-right">
-                            <span class="cal-unit-dots">
-                                ${st.indoor ? `<i class="dot-in" title="Indoor dikerjakan"></i>` : ''}
-                                ${st.outdoor ? `<i class="dot-out" title="Outdoor dikerjakan"></i>` : ''}
-                            </span>
-                            <span class="cal-chevron">›</span>
-                        </span>
-                    </button>
-                `).join('')
+                ? entries.map(([fullKey, st]) => {
+                    const isExp = expandedCalendarUnitKey === fullKey;
+                    return `
+                        <div class="cal-unit-group">
+                            <button type="button" class="cal-unit-row ${st.hasIssue ? 'has-issue' : ''} ${isExp ? 'expanded' : ''}" onclick="toggleCalendarUnitDetail('${escapeAttr(fullKey)}')" title="Klik untuk buka/tutup detail servis">
+                                <span class="cal-unit-left">
+                                    <span class="cal-unit-name">${escapeHtml(fullKey)}</span>
+                                    ${st.hasIssue ? `<span class="cal-issue-tag">Kendala</span>` : ''}
+                                </span>
+                                <span class="cal-unit-right">
+                                    <span class="cal-unit-dots">
+                                        ${st.indoor ? `<i class="dot-in" title="Indoor dikerjakan"></i>` : ''}
+                                        ${st.outdoor ? `<i class="dot-out" title="Outdoor dikerjakan"></i>` : ''}
+                                    </span>
+                                    <span class="cal-chevron">›</span>
+                                </span>
+                            </button>
+                            ${isExp ? renderCalendarInlineDetail(fullKey, inspectedCalendarDate) : ''}
+                        </div>
+                    `;
+                }).join('')
                 : `<div style="opacity:0.85;">Tidak ada servis AC pada tanggal ini.</div>`;
         } else {
             summaryBox.classList.remove('show');
@@ -1658,7 +1794,15 @@
     }
 
     function onInspectCalendarDay(iso) {
-        inspectedCalendarDate = (inspectedCalendarDate === iso) ? '' : iso;
+        if (inspectedCalendarDate === iso) {
+            inspectedCalendarDate = '';
+            expandedCalendarUnitKey = '';
+            calendarInlineShowAllMonth = false;
+        } else {
+            inspectedCalendarDate = iso;
+            expandedCalendarUnitKey = '';
+            calendarInlineShowAllMonth = false;
+        }
         renderCalendarBadgeAndGrid();
     }
 
@@ -1959,18 +2103,196 @@
     });
 
     function exportReportPdf() {
-        const master = getMasterByFloor(), total = getTotalUnitsCount(), ym = document.getElementById('filterBulan').value; if (!ym) return alert('Pilih bulan!');
-        const data = logsData.filter(i => isSameMonth(i.tanggal, ym)).sort((a, b) => new Date(a.tanggal) - new Date(b.tanggal));
-        const [y, m] = ym.split('-'), namaBulan = new Date(y, m - 1).toLocaleString('id-ID', { month: 'long', year: 'numeric' });
-        let stMap = {}, hist = {}; FLOOR_ORDER.forEach(l => { hist[l] = {}; (master[l] || []).forEach(u => hist[l][u] = { unitName: u, indoorLogs: [], outdoorLogs: [], fotos: [] }); });
-        data.forEach(item => { if (!item.unitAc) return; item.unitAc.split(', ').forEach(u => { if (!stMap[u]) stMap[u] = { indoor: false, outdoor: false }; if (item.itemIndoor && item.itemIndoor !== "Tidak ada") stMap[u].indoor = true; if (item.itemOutdoor && item.itemOutdoor !== "Tidak ada") stMap[u].outdoor = true; const fl = FLOOR_ORDER.find(l => u.startsWith(l + " -")) || "Lantai 1", cu = u.replace(fl + " - ", "").trim(); if (hist[fl] && hist[fl][cu]) { const t = hist[fl][cu], w = `${formatDateId(item.tanggal)} ${formatTimeId(item.jam)}`, note = normalizeServiceNote(item.keterangan); if (item.itemIndoor && item.itemIndoor !== "Tidak ada") t.indoorLogs.push({ waktu: w, tindakan: item.itemIndoor, keterangan: note }); if (item.itemOutdoor && item.itemOutdoor !== "Tidak ada") t.outdoorLogs.push({ waktu: w, tindakan: item.itemOutdoor, keterangan: note }); const img = resolveImageUrl(item.foto); if (img) t.fotos.push(img); } }); });
-        let prog = 0; Object.values(stMap).forEach(st => { if (st.indoor) prog += 0.5; if (st.outdoor) prog += 0.5; });
+        const master = getMasterByFloor(), total = getTotalUnitsCount(), ym = document.getElementById('filterBulan').value;
+        if (!ym) return alert('Pilih bulan!');
+
+        const data = logsData
+            .filter(i => isSameMonth(i.tanggal, ym))
+            .sort((a, b) => new Date(`${formatIsoDateInput(a.tanggal)}T${formatTimeId(a.jam) || '00:00'}`) - new Date(`${formatIsoDateInput(b.tanggal)}T${formatTimeId(b.jam) || '00:00'}`));
+
+        const [y, m] = ym.split('-');
+        const namaBulan = new Date(y, m - 1).toLocaleString('id-ID', { month: 'long', year: 'numeric' });
+        const namaBulanCap = `${MONTH_NAMES_ID[Number(m) - 1] || namaBulan} ${y}`;
+
+        const invMetaMap = {};
+        inventoryData.forEach(item => {
+            if (item.status === 'Nonaktif') return;
+            invMetaMap[`${item.lantai} - ${item.namaUnit}`] = item;
+        });
+
+        const stMap = {};
+        const hist = {};
+        FLOOR_ORDER.forEach(l => {
+            hist[l] = {};
+            (master[l] || []).forEach(u => {
+                const invItem = invMetaMap[`${l} - ${u}`];
+                const labelWithSpec = (invItem && invItem.tipe && invItem.pk && invItem.pk !== '-' && !u.includes('('))
+                    ? `${u} (${invItem.tipe.toUpperCase()} ${invItem.pk})`
+                    : u;
+                hist[l][u] = {
+                    unitName: u,
+                    displayName: labelWithSpec,
+                    indoorEntries: [],
+                    outdoorEntries: [],
+                    notes: [],
+                    hasIssue: false,
+                    fotos: []
+                };
+            });
+        });
+
+        data.forEach(item => {
+            if (!item.unitAc) return;
+            const tglStr = formatDateId(item.tanggal);
+            const rawNote = String(item.keterangan ?? '').trim();
+            const isIssue = hasIssueNote(item.keterangan, item.itemIndoor, item.itemOutdoor);
+            const noteStr = normalizeServiceNote(item.keterangan);
+            const img = resolveImageUrl(item.foto);
+
+            item.unitAc.split(',').map(s => s.trim()).filter(Boolean).forEach(u => {
+                if (!stMap[u]) stMap[u] = { indoor: false, outdoor: false };
+                const hasIn = Boolean(item.itemIndoor && item.itemIndoor !== 'Tidak ada');
+                const hasOut = Boolean(item.itemOutdoor && item.itemOutdoor !== 'Tidak ada');
+                if (hasIn) stMap[u].indoor = true;
+                if (hasOut) stMap[u].outdoor = true;
+
+                const fl = FLOOR_ORDER.find(l => u.startsWith(l + ' - ')) || 'Lantai 1';
+                const cu = u.slice(fl.length + 3).trim();
+                const target = hist[fl] && hist[fl][cu];
+                if (!target) return;
+
+                if (hasIn) target.indoorEntries.push(`${item.itemIndoor} (${tglStr})`);
+                if (hasOut) target.outdoorEntries.push(`${item.itemOutdoor} (${tglStr})`);
+                if (isIssue) target.hasIssue = true;
+                if (rawNote && rawNote !== '-' && rawNote.toLowerCase() !== 'tidak ada' && !target.notes.includes(noteStr)) {
+                    target.notes.push(noteStr);
+                }
+                if (img && !target.fotos.includes(img)) target.fotos.push(img);
+            });
+        });
+
+        let prog = 0;
+        Object.values(stMap).forEach(st => { if (st.indoor) prog += 0.5; if (st.outdoor) prog += 0.5; });
         const pct = total > 0 ? Math.min(100, Math.round((prog / total) * 100)) : 0;
-        const pa = document.getElementById('printArea');
-        pa.innerHTML = `<div class="pdf-header"><div><h1>RS HERMINA SOLO</h1><h2>Laporan Servis & Pemeliharaan AC Gedung Lama (ISS)</h2></div><div class="pdf-header-right"><p><strong>Periode:</strong> ${escapeHtml(namaBulan.toUpperCase())}</p></div></div><div class="pdf-summary-box"><span>Pencapaian Pemeliharaan Rutin Bulan ${escapeHtml(namaBulan)}</span><span style="color:var(--primary);">${prog} dari ${total} Unit (${pct}%)</span></div><div style="font-size:9pt; color:var(--primary); margin-bottom:6px; font-weight:800;">1. REKAPITULASI STATUS PENGERJAAN</div>`;
-        const tbl = l => { const us = master[l] || []; if (!us.length) return ''; return `<div style="margin-bottom:6px; break-inside:avoid;"><div style="font-weight:bold; font-size:7pt; color:white; text-align:center; background:var(--primary); padding:2px 0;">${escapeHtml(l.toUpperCase())}</div><table class="pdf-rekap-table"><thead><tr><th style="width:66%;">Unit</th><th style="width:17%;">IN</th><th style="width:17%;">OUT</th></tr></thead><tbody>${us.map(u => { const st = stMap[`${l} - ${u}`] || { indoor: false, outdoor: false }; return `<tr><td>${escapeHtml(u)}</td><td>${st.indoor ? '✔️' : '❌'}</td><td>${st.outdoor ? '✔️' : '❌'}</td></tr>`; }).join('')}</tbody></table></div>`; };
-        pa.innerHTML += `<div style="width:100%; overflow:hidden;"><div style="width:32%; float:left; margin-right:2%;">${tbl("Lantai 1")}${tbl("Lantai 4")}${tbl("Lantai 7")}</div><div style="width:32%; float:left; margin-right:2%;">${tbl("Lantai 2")}${tbl("Lantai 5")}</div><div style="width:32%; float:left;">${tbl("Lantai 3")}${tbl("Lantai 6")}${tbl("Rooftop")}</div></div><div style="clear:both; page-break-before:always;"></div><div class="pdf-header"><div><h1>2. DETAIL TINDAKAN & DOKUMENTASI</h1><h2>Gedung Lama - ${escapeHtml(namaBulan)}</h2></div></div>`;
-        FLOOR_ORDER.forEach(l => { const arr = Object.values(hist[l] || {}); if (!arr.length) return; pa.innerHTML += `<div class="pdf-lantai-title">🏢 AREA: ${escapeHtml(l.toUpperCase())}</div><div class="pdf-grid-container">${arr.map(d => { const ok = d.indoorLogs.length > 0 && d.outdoorLogs.length > 0; const badge = ok ? `<span style="color:#059669; font-weight:800;">[TUNTAS]</span>` : (d.indoorLogs.length || d.outdoorLogs.length ? `<span style="color:#d97706; font-weight:800;">[TERTUNDA]</span>` : `<span style="color:#dc2626; font-weight:800;">[BELUM]</span>`); const rl = (a, c, b) => a.length ? a.map(x => `<div style="background:${b}; padding:2px 3px; margin-bottom:2px; border-left:2px solid ${c};"><b>[${escapeHtml(x.waktu)}]</b> ${escapeHtml(x.tindakan)}<br>Ket: ${escapeHtml(x.keterangan)}</div>`).join('') : `<span style="color:#dc2626; font-weight:bold;">❌ Belum</span>`; const fs = d.fotos.length ? `<div class="pdf-foto-container">${d.fotos.map(f => `<img src="${f}">`).join('')}</div>` : `<div style="color:#94a3b8; font-style:italic;">[Kosong]</div>`; return `<div class="pdf-grid-box"><div class="pdf-grid-header"><span>🔧 ${escapeHtml(d.unitName)}</span>${badge}</div><div><b>In:</b><br>${rl(d.indoorLogs, '#1e3a8a', '#f8fafc')}</div><div style="margin-top:3px;"><b>Out:</b><br>${rl(d.outdoorLogs, '#d97706', '#fffbeb')}</div><div style="margin-top:3px; border-top:1px dashed #cbd5e1; padding-top:2px;"><b>Dokumentasi:</b>${fs}</div></div>`; }).join('')}</div>`; });
+
+        const tbl = l => {
+            const us = master[l] || [];
+            if (!us.length) return '';
+            let donePts = 0;
+            const rows = us.map(u => {
+                const st = stMap[`${l} - ${u}`] || { indoor: false, outdoor: false };
+                if (st.indoor) donePts += 0.5;
+                if (st.outdoor) donePts += 0.5;
+                return `
+                    <tr>
+                        <td class="u" title="${escapeAttr(u)}">${escapeHtml(u)}</td>
+                        <td class="c" style="color:${st.indoor ? '#0d9488' : '#dc2626'};">${st.indoor ? '✓' : '✕'}</td>
+                        <td class="c" style="color:${st.outdoor ? '#0d9488' : '#dc2626'};">${st.outdoor ? '✓' : '✕'}</td>
+                    </tr>
+                `;
+            }).join('');
+            return `
+                <div class="pdf-rekap-card">
+                    <div class="pdf-rekap-head">
+                        <span>${escapeHtml(shortFloorLabel(l).toUpperCase())}</span>
+                        <span>${donePts}/${us.length}</span>
+                    </div>
+                    <table class="pdf-rekap-table">
+                        <thead><tr><th style="text-align:left;">Unit</th><th>I</th><th>O</th></tr></thead>
+                        <tbody>${rows}</tbody>
+                    </table>
+                </div>
+            `;
+        };
+
+        let html = `
+            <div class="pdf-rekap-page">
+                <div class="pdf-header">
+                    <div><h1>RS HERMINA SOLO</h1><h2>Laporan Servis & Pemeliharaan AC Gedung Lama (ISS)</h2></div>
+                    <div class="pdf-header-right"><p><strong>Periode:</strong> ${escapeHtml(namaBulan.toUpperCase())}</p></div>
+                </div>
+                <div class="pdf-summary-box">
+                    <span>Rekapitulasi Status Pengerjaan • ${escapeHtml(namaBulan)}</span>
+                    <span style="color:var(--primary);">${prog} / ${total} Unit (${pct}%)</span>
+                </div>
+                <div class="pdf-rekap-grid">
+                    ${FLOOR_ORDER.map(l => tbl(l)).join('')}
+                </div>
+            </div>
+        `;
+
+        FLOOR_ORDER.forEach(l => {
+            const units = master[l] || [];
+            if (!units.length) return;
+
+            let tuntas = 0, sebagian = 0, belum = 0;
+            units.forEach(u => {
+                const st = stMap[`${l} - ${u}`] || { indoor: false, outdoor: false };
+                if (st.indoor && st.outdoor) tuntas++;
+                else if (st.indoor || st.outdoor) sebagian++;
+                else belum++;
+            });
+
+            const rowsHtml = units.map((u, idx) => {
+                const st = stMap[`${l} - ${u}`] || { indoor: false, outdoor: false };
+                const d = hist[l][u];
+                const hasAny = st.indoor || st.outdoor || d.fotos.length > 0;
+
+                let riwayatHtml = '';
+                if (!hasAny) {
+                    riwayatHtml = `<span class="pdf-muted-empty">Belum ada servis</span>`;
+                } else {
+                    const lines = [];
+                    if (d.indoorEntries.length) lines.push(`<div class="pdf-row-line"><b>Indoor:</b> ${escapeHtml(d.indoorEntries.join('; '))}</div>`);
+                    if (d.outdoorEntries.length) lines.push(`<div class="pdf-row-line"><b>Outdoor:</b> ${escapeHtml(d.outdoorEntries.join('; '))}</div>`);
+                    if (d.hasIssue) {
+                        lines.push(`<div class="pdf-row-line pdf-issue-line">Kendala: ${escapeHtml(d.notes.join(' | ') || 'Perlu pengecekan lanjutan')}</div>`);
+                    } else {
+                        const statusTxt = d.notes.length ? d.notes.join(' | ') : 'Sudah dilakukan pembersihan secara berkala';
+                        lines.push(`<div class="pdf-row-line pdf-status-line">Status: ${escapeHtml(statusTxt)}</div>`);
+                    }
+                    riwayatHtml = lines.join('');
+                }
+
+                const fotoHtml = d.fotos.length
+                    ? `<div class="pdf-photo-cell">${d.fotos.map(f => `<img src="${f}">`).join('')}</div>`
+                    : `<span class="pdf-muted-empty">-</span>`;
+
+                return `
+                    <tr>
+                        <td class="c">${idx + 1}</td>
+                        <td><b>${escapeHtml(d.displayName)}</b></td>
+                        <td class="c">${st.indoor ? `<span class="pdf-mark-ok">✓</span>` : `<span class="pdf-mark-no">✕</span>`}</td>
+                        <td class="c">${st.outdoor ? `<span class="pdf-mark-ok">✓</span>` : `<span class="pdf-mark-no">✕</span>`}</td>
+                        <td>${riwayatHtml}</td>
+                        <td class="c">${fotoHtml}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            html += `
+                <div class="pdf-floor-sheet">
+                    <div class="pdf-floor-heading">DATA &amp; RIWAYAT ${escapeHtml(l.toUpperCase())}</div>
+                    <div class="pdf-floor-sub">${escapeHtml(namaBulanCap)} • RS Hermina Solo</div>
+                    <div class="pdf-floor-meta">Rekap ${escapeHtml(l)}: Tuntas ${tuntas} | Sebagian ${sebagian} | Belum ${belum} (Total ${units.length} Unit)</div>
+                    <table class="pdf-floor-table">
+                        <thead>
+                            <tr>
+                                <th class="c" style="width:4%;">No</th>
+                                <th style="width:23%;">Nama Unit AC</th>
+                                <th class="c" style="width:4.5%;">IN</th>
+                                <th class="c" style="width:4.5%;">OUT</th>
+                                <th style="width:53%;">Riwayat Tindakan &amp; Keterangan</th>
+                                <th class="c" style="width:11%;">Foto</th>
+                            </tr>
+                        </thead>
+                        <tbody>${rowsHtml}</tbody>
+                    </table>
+                </div>
+            `;
+        });
+
+        document.getElementById('printArea').innerHTML = html;
         setTimeout(() => window.print(), 500);
     }
 
